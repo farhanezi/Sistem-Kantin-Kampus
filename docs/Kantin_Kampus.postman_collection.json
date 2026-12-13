@@ -1,0 +1,1357 @@
+{
+  "info": {
+    "name": "Sistem Pemesanan Kantin Kampus",
+    "description": "Order Service (lokal, Node.js + SQLite) dan Menu Service (Supabase Edge Function + PostgreSQL).\n\nIsi variabel koleksi `anon_key` dan `api_key` sebelum mencoba (lihat file .env Order Service).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Order Service (lokal)",
+      "item": [
+        {
+          "name": "Health check",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{order_url}}/health",
+              "host": [
+                "{{order_url}}"
+              ],
+              "path": [
+                "health"
+              ]
+            },
+            "description": "Status Order Service dan koneksinya ke Menu Service."
+          },
+          "response": [
+            {
+              "name": "200 - Cek kesehatan Order Service + koneksi ke Menu Service",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{order_url}}/health",
+                  "host": [
+                    "{{order_url}}"
+                  ],
+                  "path": [
+                    "health"
+                  ]
+                },
+                "description": "Status Order Service dan koneksinya ke Menu Service."
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": true,\n  \"data\": {\n    \"service\": \"order-service\",\n    \"status\": \"up\",\n    \"menu_service\": \"up\"\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Daftar menu (proxy ke cloud)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{order_url}}/menu?kategori=minuman",
+              "host": [
+                "{{order_url}}"
+              ],
+              "path": [
+                "menu"
+              ],
+              "query": [
+                {
+                  "key": "kategori",
+                  "value": "minuman"
+                }
+              ]
+            },
+            "description": "Diteruskan ke GET /menu di Menu Service. Filter opsional: kategori, tersedia."
+          },
+          "response": [
+            {
+              "name": "200 - Daftar menu minuman (Order Service meneruskan ke cloud)",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{order_url}}/menu?kategori=minuman",
+                  "host": [
+                    "{{order_url}}"
+                  ],
+                  "path": [
+                    "menu"
+                  ],
+                  "query": [
+                    {
+                      "key": "kategori",
+                      "value": "minuman"
+                    }
+                  ]
+                },
+                "description": "Diteruskan ke GET /menu di Menu Service. Filter opsional: kategori, tersedia."
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": true,\n  \"data\": [\n    {\n      \"id\": 6,\n      \"nama\": \"Es Teh Manis\",\n      \"kategori\": \"minuman\",\n      \"harga\": 4000,\n      \"stok\": 100,\n      \"deskripsi\": \"Teh manis dingin\",\n      \"tersedia\": true,\n      \"created_at\": \"2026-12-12T07:33:27.57854+00:00\",\n      \"updated_at\": \"2026-12-12T07:33:27.57854+00:00\"\n    },\n    {\n      \"id\": 7,\n      \"nama\": \"Es Jeruk\",\n      \"kategori\": \"minuman\",\n      \"harga\": 5000,\n      \"stok\": 80,\n      \"deskripsi\": \"Jeruk peras dingin\",\n      \"tersedia\": true,\n      \"created_at\": \"2026-12-12T07:33:27.57854+00:00\",\n      \"updated_at\": \"2026-12-12T07:33:27.57854+00:00\"\n    },\n    {\n      \"id\": 8,\n      \"nama\": \"Kopi Susu\",\n      \"kategori\": \"minuman\",\n      \"harga\": 8000,\n      \"stok\": 50,\n      \"deskripsi\": \"Kopi susu gula aren\",\n      \"tersedia\": true,\n      \"created_at\": \"2026-12-12T07:33:27.57854+00:00\",\n      \"updated_at\": \"2026-12-12T07:33:27.57854+00:00\"\n    }\n  ]\n}"
+            }
+          ]
+        },
+        {
+          "name": "Daftar pesanan",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{order_url}}/pesanan",
+              "host": [
+                "{{order_url}}"
+              ],
+              "path": [
+                "pesanan"
+              ]
+            },
+            "description": "Filter opsional ?status=menunggu|diproses|siap|selesai|dibatalkan"
+          },
+          "response": [
+            {
+              "name": "200 - Daftar semua pesanan",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{order_url}}/pesanan",
+                  "host": [
+                    "{{order_url}}"
+                  ],
+                  "path": [
+                    "pesanan"
+                  ]
+                },
+                "description": "Filter opsional ?status=menunggu|diproses|siap|selesai|dibatalkan"
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": true,\n  \"data\": [\n    {\n      \"id\": 2,\n      \"nama_pemesan\": \"Siti\",\n      \"nim\": null,\n      \"catatan\": null,\n      \"status\": \"dibatalkan\",\n      \"total\": 42000,\n      \"created_at\": \"2026-12-12 07:37:29\",\n      \"updated_at\": \"2026-12-12 07:37:30\",\n      \"items\": [\n        {\n          \"menu_id\": 3,\n          \"nama_menu\": \"Ayam Geprek\",\n          \"harga\": 14000,\n          \"jumlah\": 3,\n          \"subtotal\": 42000\n        }\n      ]\n    },\n    {\n      \"id\": 1,\n      \"nama_pemesan\": \"Farhan Fahrezi\",\n      \"nim\": \"21120124130092\",\n      \"catatan\": \"Sambal dipisah, dibungkus\",\n      \"status\": \"selesai\",\n      \"total\": 38000,\n      \"created_at\": \"2026-12-12 07:37:23\",\n      \"updated_at\": \"2026-12-12 07:37:25\",\n      \"items\": [\n        {\n          \"menu_id\": 1,\n          \"nama_menu\": \"Nasi Goreng Spesial\",\n          \"harga\": 15000,\n          \"jumlah\": 2,\n          \"subtotal\": 30000\n        },\n        {\n          \"menu_id\": 6,\n          \"nama_menu\": \"Es Teh Manis\",\n          \"harga\": 4000,\n          \"jumlah\": 2,\n          \"subtotal\": 8000\n        }\n      ]\n    }\n  ]\n}"
+            }
+          ]
+        },
+        {
+          "name": "Detail pesanan",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{order_url}}/pesanan/1",
+              "host": [
+                "{{order_url}}"
+              ],
+              "path": [
+                "pesanan",
+                "1"
+              ]
+            },
+            "description": "Detail pesanan beserta item."
+          },
+          "response": [
+            {
+              "name": "200 - Detail pesanan",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{order_url}}/pesanan/1",
+                  "host": [
+                    "{{order_url}}"
+                  ],
+                  "path": [
+                    "pesanan",
+                    "1"
+                  ]
+                },
+                "description": "Detail pesanan beserta item."
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": true,\n  \"data\": {\n    \"id\": 1,\n    \"nama_pemesan\": \"Farhan Fahrezi\",\n    \"nim\": \"21120124130092\",\n    \"catatan\": \"Sambal dipisah\",\n    \"status\": \"menunggu\",\n    \"total\": 38000,\n    \"created_at\": \"2026-12-12 07:37:23\",\n    \"updated_at\": \"2026-12-12 07:37:23\",\n    \"items\": [\n      {\n        \"menu_id\": 1,\n        \"nama_menu\": \"Nasi Goreng Spesial\",\n        \"harga\": 15000,\n        \"jumlah\": 2,\n        \"subtotal\": 30000\n      },\n      {\n        \"menu_id\": 6,\n        \"nama_menu\": \"Es Teh Manis\",\n        \"harga\": 4000,\n        \"jumlah\": 2,\n        \"subtotal\": 8000\n      }\n    ]\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Buat pesanan",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{order_url}}/pesanan",
+              "host": [
+                "{{order_url}}"
+              ],
+              "path": [
+                "pesanan"
+              ]
+            },
+            "description": "Cek menu (GET) dan kurangi stok (PUT) di Menu Service, lalu simpan ke SQLite.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nama_pemesan\": \"Farhan Fahrezi\",\n  \"nim\": \"21120124130092\",\n  \"catatan\": \"Sambal dipisah\",\n  \"items\": [\n    {\n      \"menu_id\": 1,\n      \"jumlah\": 2\n    },\n    {\n      \"menu_id\": 6,\n      \"jumlah\": 2\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "201 - Buat pesanan: 2 Nasi Goreng + 2 Es Teh",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{order_url}}/pesanan",
+                  "host": [
+                    "{{order_url}}"
+                  ],
+                  "path": [
+                    "pesanan"
+                  ]
+                },
+                "description": "Cek menu (GET) dan kurangi stok (PUT) di Menu Service, lalu simpan ke SQLite.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"nama_pemesan\": \"Farhan Fahrezi\",\n  \"nim\": \"21120124130092\",\n  \"catatan\": \"Sambal dipisah\",\n  \"items\": [\n    {\n      \"menu_id\": 1,\n      \"jumlah\": 2\n    },\n    {\n      \"menu_id\": 6,\n      \"jumlah\": 2\n    }\n  ]\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Created",
+              "code": 201,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": true,\n  \"data\": {\n    \"id\": 1,\n    \"nama_pemesan\": \"Farhan Fahrezi\",\n    \"nim\": \"21120124130092\",\n    \"catatan\": \"Sambal dipisah\",\n    \"status\": \"menunggu\",\n    \"total\": 38000,\n    \"created_at\": \"2026-12-12 07:37:23\",\n    \"updated_at\": \"2026-12-12 07:37:23\",\n    \"items\": [\n      {\n        \"menu_id\": 1,\n        \"nama_menu\": \"Nasi Goreng Spesial\",\n        \"harga\": 15000,\n        \"jumlah\": 2,\n        \"subtotal\": 30000\n      },\n      {\n        \"menu_id\": 6,\n        \"nama_menu\": \"Es Teh Manis\",\n        \"harga\": 4000,\n        \"jumlah\": 2,\n        \"subtotal\": 8000\n      }\n    ]\n  }\n}"
+            },
+            {
+              "name": "409 - Pesan melebihi stok (999 Soto Ayam)",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{order_url}}/pesanan",
+                  "host": [
+                    "{{order_url}}"
+                  ],
+                  "path": [
+                    "pesanan"
+                  ]
+                },
+                "description": "Cek menu (GET) dan kurangi stok (PUT) di Menu Service, lalu simpan ke SQLite.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"nama_pemesan\": \"Farhan Fahrezi\",\n  \"nim\": \"21120124130092\",\n  \"catatan\": \"Sambal dipisah\",\n  \"items\": [\n    {\n      \"menu_id\": 1,\n      \"jumlah\": 2\n    },\n    {\n      \"menu_id\": 6,\n      \"jumlah\": 2\n    }\n  ]\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Conflict",
+              "code": 409,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": false,\n  \"message\": \"Stok 'Soto Ayam' tidak cukup (sisa 20)\"\n}"
+            },
+            {
+              "name": "404 - Pesan menu yang tidak ada (id 9999)",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{order_url}}/pesanan",
+                  "host": [
+                    "{{order_url}}"
+                  ],
+                  "path": [
+                    "pesanan"
+                  ]
+                },
+                "description": "Cek menu (GET) dan kurangi stok (PUT) di Menu Service, lalu simpan ke SQLite.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"nama_pemesan\": \"Farhan Fahrezi\",\n  \"nim\": \"21120124130092\",\n  \"catatan\": \"Sambal dipisah\",\n  \"items\": [\n    {\n      \"menu_id\": 1,\n      \"jumlah\": 2\n    },\n    {\n      \"menu_id\": 6,\n      \"jumlah\": 2\n    }\n  ]\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Not Found",
+              "code": 404,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": false,\n  \"message\": \"Menu dengan id 9999 tidak ditemukan\"\n}"
+            },
+            {
+              "name": "400 - Body tidak lengkap (tanpa items)",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{order_url}}/pesanan",
+                  "host": [
+                    "{{order_url}}"
+                  ],
+                  "path": [
+                    "pesanan"
+                  ]
+                },
+                "description": "Cek menu (GET) dan kurangi stok (PUT) di Menu Service, lalu simpan ke SQLite.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"nama_pemesan\": \"Farhan Fahrezi\",\n  \"nim\": \"21120124130092\",\n  \"catatan\": \"Sambal dipisah\",\n  \"items\": [\n    {\n      \"menu_id\": 1,\n      \"jumlah\": 2\n    },\n    {\n      \"menu_id\": 6,\n      \"jumlah\": 2\n    }\n  ]\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Bad Request",
+              "code": 400,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": false,\n  \"message\": \"Field 'items' wajib berisi minimal 1 item\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Ubah data pemesan",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{order_url}}/pesanan/1",
+              "host": [
+                "{{order_url}}"
+              ],
+              "path": [
+                "pesanan",
+                "1"
+              ]
+            },
+            "description": "Hanya saat status 'menunggu'.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"catatan\": \"Sambal dipisah, dibungkus\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "200 - Ubah catatan pesanan (status masih menunggu)",
+              "originalRequest": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{order_url}}/pesanan/1",
+                  "host": [
+                    "{{order_url}}"
+                  ],
+                  "path": [
+                    "pesanan",
+                    "1"
+                  ]
+                },
+                "description": "Hanya saat status 'menunggu'.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"catatan\": \"Sambal dipisah, dibungkus\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": true,\n  \"data\": {\n    \"id\": 1,\n    \"nama_pemesan\": \"Farhan Fahrezi\",\n    \"nim\": \"21120124130092\",\n    \"catatan\": \"Sambal dipisah, dibungkus\",\n    \"status\": \"menunggu\",\n    \"total\": 38000,\n    \"created_at\": \"2026-12-12 07:37:23\",\n    \"updated_at\": \"2026-12-12 07:37:25\",\n    \"items\": [\n      {\n        \"menu_id\": 1,\n        \"nama_menu\": \"Nasi Goreng Spesial\",\n        \"harga\": 15000,\n        \"jumlah\": 2,\n        \"subtotal\": 30000\n      },\n      {\n        \"menu_id\": 6,\n        \"nama_menu\": \"Es Teh Manis\",\n        \"harga\": 4000,\n        \"jumlah\": 2,\n        \"subtotal\": 8000\n      }\n    ]\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Ubah status pesanan",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{order_url}}/pesanan/1/status",
+              "host": [
+                "{{order_url}}"
+              ],
+              "path": [
+                "pesanan",
+                "1",
+                "status"
+              ]
+            },
+            "description": "menunggu→diproses/dibatalkan, diproses→siap/dibatalkan, siap→selesai. Batal = stok dikembalikan.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"diproses\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "200 - Ubah status: menunggu -> diproses",
+              "originalRequest": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{order_url}}/pesanan/1/status",
+                  "host": [
+                    "{{order_url}}"
+                  ],
+                  "path": [
+                    "pesanan",
+                    "1",
+                    "status"
+                  ]
+                },
+                "description": "menunggu→diproses/dibatalkan, diproses→siap/dibatalkan, siap→selesai. Batal = stok dikembalikan.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"status\": \"diproses\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": true,\n  \"data\": {\n    \"id\": 1,\n    \"nama_pemesan\": \"Farhan Fahrezi\",\n    \"nim\": \"21120124130092\",\n    \"catatan\": \"Sambal dipisah, dibungkus\",\n    \"status\": \"diproses\",\n    \"total\": 38000,\n    \"created_at\": \"2026-12-12 07:37:23\",\n    \"updated_at\": \"2026-12-12 07:37:25\",\n    \"items\": [\n      {\n        \"menu_id\": 1,\n        \"nama_menu\": \"Nasi Goreng Spesial\",\n        \"harga\": 15000,\n        \"jumlah\": 2,\n        \"subtotal\": 30000\n      },\n      {\n        \"menu_id\": 6,\n        \"nama_menu\": \"Es Teh Manis\",\n        \"harga\": 4000,\n        \"jumlah\": 2,\n        \"subtotal\": 8000\n      }\n    ]\n  }\n}"
+            },
+            {
+              "name": "200 - Batalkan pesanan (stok dikembalikan ke cloud)",
+              "originalRequest": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{order_url}}/pesanan/1/status",
+                  "host": [
+                    "{{order_url}}"
+                  ],
+                  "path": [
+                    "pesanan",
+                    "1",
+                    "status"
+                  ]
+                },
+                "description": "menunggu→diproses/dibatalkan, diproses→siap/dibatalkan, siap→selesai. Batal = stok dikembalikan.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"status\": \"diproses\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": true,\n  \"data\": {\n    \"id\": 2,\n    \"nama_pemesan\": \"Siti\",\n    \"nim\": null,\n    \"catatan\": null,\n    \"status\": \"dibatalkan\",\n    \"total\": 42000,\n    \"created_at\": \"2026-12-12 07:37:29\",\n    \"updated_at\": \"2026-12-12 07:37:30\",\n    \"items\": [\n      {\n        \"menu_id\": 3,\n        \"nama_menu\": \"Ayam Geprek\",\n        \"harga\": 14000,\n        \"jumlah\": 3,\n        \"subtotal\": 42000\n      }\n    ]\n  }\n}"
+            },
+            {
+              "name": "409 - Transisi tidak sah: selesai -> menunggu",
+              "originalRequest": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{order_url}}/pesanan/1/status",
+                  "host": [
+                    "{{order_url}}"
+                  ],
+                  "path": [
+                    "pesanan",
+                    "1",
+                    "status"
+                  ]
+                },
+                "description": "menunggu→diproses/dibatalkan, diproses→siap/dibatalkan, siap→selesai. Batal = stok dikembalikan.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"status\": \"diproses\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Conflict",
+              "code": 409,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": false,\n  \"message\": \"Status tidak bisa diubah dari 'selesai' ke 'menunggu'\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Hapus pesanan",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{order_url}}/pesanan/3",
+              "host": [
+                "{{order_url}}"
+              ],
+              "path": [
+                "pesanan",
+                "3"
+              ]
+            },
+            "description": "Status menunggu/diproses: stok dikembalikan ke Menu Service sebelum dihapus. Status siap: ditolak."
+          },
+          "response": [
+            {
+              "name": "200 - Hapus pesanan berstatus menunggu (stok dikembalikan)",
+              "originalRequest": {
+                "method": "DELETE",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{order_url}}/pesanan/3",
+                  "host": [
+                    "{{order_url}}"
+                  ],
+                  "path": [
+                    "pesanan",
+                    "3"
+                  ]
+                },
+                "description": "Status menunggu/diproses: stok dikembalikan ke Menu Service sebelum dihapus. Status siap: ditolak."
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": true,\n  \"data\": {\n    \"pesan\": \"Pesanan dihapus\",\n    \"id\": 3,\n    \"stok_dikembalikan\": true\n  }\n}"
+            },
+            {
+              "name": "409 - Hapus pesanan berstatus siap (harus ditolak)",
+              "originalRequest": {
+                "method": "DELETE",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{order_url}}/pesanan/3",
+                  "host": [
+                    "{{order_url}}"
+                  ],
+                  "path": [
+                    "pesanan",
+                    "3"
+                  ]
+                },
+                "description": "Status menunggu/diproses: stok dikembalikan ke Menu Service sebelum dihapus. Status siap: ditolak."
+              },
+              "status": "Conflict",
+              "code": 409,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": false,\n  \"message\": \"Pesanan sudah siap diambil; selesaikan dulu sebelum dihapus\"\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Menu Service (cloud - Supabase)",
+      "item": [
+        {
+          "name": "Health check",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{anon_key}}"
+              }
+            ],
+            "url": {
+              "raw": "{{menu_url}}/health",
+              "host": [
+                "{{menu_url}}"
+              ],
+              "path": [
+                "health"
+              ]
+            },
+            "description": "Status Menu Service."
+          },
+          "response": []
+        },
+        {
+          "name": "Daftar menu",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{anon_key}}"
+              }
+            ],
+            "url": {
+              "raw": "{{menu_url}}/menu",
+              "host": [
+                "{{menu_url}}"
+              ],
+              "path": [
+                "menu"
+              ]
+            },
+            "description": "Filter opsional ?kategori=&tersedia="
+          },
+          "response": []
+        },
+        {
+          "name": "Detail menu",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{anon_key}}"
+              }
+            ],
+            "url": {
+              "raw": "{{menu_url}}/menu/1",
+              "host": [
+                "{{menu_url}}"
+              ],
+              "path": [
+                "menu",
+                "1"
+              ]
+            },
+            "description": ""
+          },
+          "response": [
+            {
+              "name": "200 - Cek stok Nasi Goreng di Menu Service setelah dipesan",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{anon_key}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{menu_url}}/menu/1",
+                  "host": [
+                    "{{menu_url}}"
+                  ],
+                  "path": [
+                    "menu",
+                    "1"
+                  ]
+                },
+                "description": ""
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": true,\n  \"data\": {\n    \"id\": 1,\n    \"nama\": \"Nasi Goreng Spesial\",\n    \"kategori\": \"makanan\",\n    \"harga\": 15000,\n    \"stok\": 28,\n    \"deskripsi\": \"Nasi goreng dengan telur dan ayam suwir\",\n    \"tersedia\": true,\n    \"created_at\": \"2026-12-12T07:33:27.57854+00:00\",\n    \"updated_at\": \"2026-12-12T07:37:22.07672+00:00\"\n  }\n}"
+            },
+            {
+              "name": "404 - Ambil menu yang sudah dihapus",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{anon_key}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{menu_url}}/menu/1",
+                  "host": [
+                    "{{menu_url}}"
+                  ],
+                  "path": [
+                    "menu",
+                    "1"
+                  ]
+                },
+                "description": ""
+              },
+              "status": "Not Found",
+              "code": 404,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": false,\n  \"message\": \"Menu dengan id 11 tidak ditemukan\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Tambah menu",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{anon_key}}"
+              },
+              {
+                "key": "x-api-key",
+                "value": "{{api_key}}"
+              }
+            ],
+            "url": {
+              "raw": "{{menu_url}}/menu",
+              "host": [
+                "{{menu_url}}"
+              ],
+              "path": [
+                "menu"
+              ]
+            },
+            "description": "Butuh x-api-key.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nama\": \"Es Kopi Susu\",\n  \"kategori\": \"minuman\",\n  \"harga\": 10000,\n  \"stok\": 40,\n  \"deskripsi\": \"Kopi susu dingin\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "201 - Tambah menu baru",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{anon_key}}"
+                  },
+                  {
+                    "key": "x-api-key",
+                    "value": "{{api_key}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{menu_url}}/menu",
+                  "host": [
+                    "{{menu_url}}"
+                  ],
+                  "path": [
+                    "menu"
+                  ]
+                },
+                "description": "Butuh x-api-key.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"nama\": \"Es Kopi Susu\",\n  \"kategori\": \"minuman\",\n  \"harga\": 10000,\n  \"stok\": 40,\n  \"deskripsi\": \"Kopi susu dingin\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Created",
+              "code": 201,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": true,\n  \"data\": {\n    \"id\": 11,\n    \"nama\": \"Es Kopi Susu\",\n    \"kategori\": \"minuman\",\n    \"harga\": 10000,\n    \"stok\": 40,\n    \"deskripsi\": \"Kopi susu dingin\",\n    \"tersedia\": true,\n    \"created_at\": \"2026-12-12T07:37:37.147898+00:00\",\n    \"updated_at\": \"2026-12-12T07:37:37.147898+00:00\"\n  }\n}"
+            },
+            {
+              "name": "401 - Tambah menu tanpa x-api-key (harus ditolak)",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{anon_key}}"
+                  },
+                  {
+                    "key": "x-api-key",
+                    "value": "{{api_key}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{menu_url}}/menu",
+                  "host": [
+                    "{{menu_url}}"
+                  ],
+                  "path": [
+                    "menu"
+                  ]
+                },
+                "description": "Butuh x-api-key.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"nama\": \"Es Kopi Susu\",\n  \"kategori\": \"minuman\",\n  \"harga\": 10000,\n  \"stok\": 40,\n  \"deskripsi\": \"Kopi susu dingin\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Unauthorized",
+              "code": 401,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": false,\n  \"message\": \"x-api-key tidak valid\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Ubah menu",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{anon_key}}"
+              },
+              {
+                "key": "x-api-key",
+                "value": "{{api_key}}"
+              }
+            ],
+            "url": {
+              "raw": "{{menu_url}}/menu/11",
+              "host": [
+                "{{menu_url}}"
+              ],
+              "path": [
+                "menu",
+                "11"
+              ]
+            },
+            "description": "Butuh x-api-key. Boleh sebagian field.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"tersedia\": false\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "200 - Ubah menu: set tidak tersedia",
+              "originalRequest": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{anon_key}}"
+                  },
+                  {
+                    "key": "x-api-key",
+                    "value": "{{api_key}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{menu_url}}/menu/11",
+                  "host": [
+                    "{{menu_url}}"
+                  ],
+                  "path": [
+                    "menu",
+                    "11"
+                  ]
+                },
+                "description": "Butuh x-api-key. Boleh sebagian field.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"tersedia\": false\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": true,\n  \"data\": {\n    \"id\": 11,\n    \"nama\": \"Es Kopi Susu\",\n    \"kategori\": \"minuman\",\n    \"harga\": 10000,\n    \"stok\": 40,\n    \"deskripsi\": \"Kopi susu dingin\",\n    \"tersedia\": false,\n    \"created_at\": \"2026-12-12T07:37:37.147898+00:00\",\n    \"updated_at\": \"2026-12-12T07:37:38.934223+00:00\"\n  }\n}"
+            },
+            {
+              "name": "400 - Validasi kategori salah",
+              "originalRequest": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{anon_key}}"
+                  },
+                  {
+                    "key": "x-api-key",
+                    "value": "{{api_key}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{menu_url}}/menu/11",
+                  "host": [
+                    "{{menu_url}}"
+                  ],
+                  "path": [
+                    "menu",
+                    "11"
+                  ]
+                },
+                "description": "Butuh x-api-key. Boleh sebagian field.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"tersedia\": false\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Bad Request",
+              "code": 400,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": false,\n  \"message\": \"Field 'kategori' harus salah satu dari: makanan, minuman, camilan\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Ubah stok",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{anon_key}}"
+              },
+              {
+                "key": "x-api-key",
+                "value": "{{api_key}}"
+              }
+            ],
+            "url": {
+              "raw": "{{menu_url}}/menu/1/stok",
+              "host": [
+                "{{menu_url}}"
+              ],
+              "path": [
+                "menu",
+                "1",
+                "stok"
+              ]
+            },
+            "description": "Butuh x-api-key. Delta negatif mengurangi, positif menambah.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"delta\": -2\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Hapus menu",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{anon_key}}"
+              },
+              {
+                "key": "x-api-key",
+                "value": "{{api_key}}"
+              }
+            ],
+            "url": {
+              "raw": "{{menu_url}}/menu/11",
+              "host": [
+                "{{menu_url}}"
+              ],
+              "path": [
+                "menu",
+                "11"
+              ]
+            },
+            "description": "Butuh x-api-key."
+          },
+          "response": [
+            {
+              "name": "200 - Hapus menu",
+              "originalRequest": {
+                "method": "DELETE",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{anon_key}}"
+                  },
+                  {
+                    "key": "x-api-key",
+                    "value": "{{api_key}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{menu_url}}/menu/11",
+                  "host": [
+                    "{{menu_url}}"
+                  ],
+                  "path": [
+                    "menu",
+                    "11"
+                  ]
+                },
+                "description": "Butuh x-api-key."
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": true,\n  \"data\": {\n    \"pesan\": \"Menu dihapus\",\n    \"menu\": {\n      \"id\": 11,\n      \"nama\": \"Es Kopi Susu\",\n      \"kategori\": \"minuman\",\n      \"harga\": 10000,\n      \"stok\": 40,\n      \"deskripsi\": \"Kopi susu dingin\",\n      \"tersedia\": false,\n      \"created_at\": \"2026-12-12T07:37:37.147898+00:00\",\n      \"updated_at\": \"2026-12-12T07:37:38.934223+00:00\"\n    }\n  }\n}"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "order_url",
+      "value": "http://localhost:3000"
+    },
+    {
+      "key": "menu_url",
+      "value": "https://uhjwubdyyhzqjbymnmcx.supabase.co/functions/v1/menu-service"
+    },
+    {
+      "key": "anon_key",
+      "value": ""
+    },
+    {
+      "key": "api_key",
+      "value": ""
+    }
+  ]
+}

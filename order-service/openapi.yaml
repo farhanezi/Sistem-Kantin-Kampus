@@ -1,0 +1,249 @@
+openapi: 3.0.3
+info:
+  title: Order Service - Sistem Pemesanan Kantin Kampus
+  version: 1.0.0
+  description: |
+    Service lokal (Node.js + Express + SQLite) untuk mengelola pesanan kantin.
+    Order Service memanggil **Menu Service** di Supabase lewat HTTP REST untuk
+    membaca menu (GET) dan mengurangi/mengembalikan stok (PUT).
+servers:
+  - url: http://localhost:3000
+    description: Lokal
+tags:
+  - name: Sistem
+  - name: Menu
+    description: Diteruskan dari Menu Service (cloud)
+  - name: Pesanan
+paths:
+  /health:
+    get:
+      tags: [Sistem]
+      summary: Cek status Order Service dan koneksi ke Menu Service
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              example: { success: true, data: { service: order-service, status: up, menu_service: up } }
+  /menu:
+    get:
+      tags: [Menu]
+      summary: Daftar menu (diambil dari Menu Service)
+      parameters:
+        - { in: query, name: kategori, schema: { type: string, enum: [makanan, minuman, camilan] } }
+        - { in: query, name: tersedia, schema: { type: boolean } }
+      responses:
+        "200":
+          description: Daftar menu
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success: { type: boolean }
+                  data: { type: array, items: { $ref: "#/components/schemas/Menu" } }
+        "502": { $ref: "#/components/responses/MenuServiceDown" }
+  /pesanan:
+    get:
+      tags: [Pesanan]
+      summary: Daftar pesanan
+      parameters:
+        - in: query
+          name: status
+          schema: { $ref: "#/components/schemas/Status" }
+      responses:
+        "200":
+          description: Daftar pesanan (terbaru dulu)
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success: { type: boolean }
+                  data: { type: array, items: { $ref: "#/components/schemas/Pesanan" } }
+    post:
+      tags: [Pesanan]
+      summary: Buat pesanan baru
+      description: |
+        Alur: (1) GET /menu/{id} ke Menu Service untuk cek harga, ketersediaan, dan stok;
+        (2) PUT /menu/{id}/stok dengan delta negatif untuk mengurangi stok;
+        (3) simpan pesanan ke SQLite. Bila pengurangan stok salah satu item gagal,
+        stok item yang sudah dikurangi dikembalikan (transaksi kompensasi).
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/PesananBaru" }
+            example:
+              nama_pemesan: Farhan Fahrezi
+              nim: "21120124130092"
+              catatan: Sambal dipisah
+              items:
+                - { menu_id: 1, jumlah: 2 }
+                - { menu_id: 6, jumlah: 2 }
+      responses:
+        "201":
+          description: Pesanan dibuat
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success: { type: boolean }
+                  data: { $ref: "#/components/schemas/Pesanan" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409": { $ref: "#/components/responses/Conflict" }
+        "502": { $ref: "#/components/responses/MenuServiceDown" }
+  /pesanan/{id}:
+    parameters:
+      - $ref: "#/components/parameters/IdPesanan"
+    get:
+      tags: [Pesanan]
+      summary: Detail pesanan
+      responses:
+        "200":
+          description: Detail pesanan
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success: { type: boolean }
+                  data: { $ref: "#/components/schemas/Pesanan" }
+        "404": { $ref: "#/components/responses/NotFound" }
+    put:
+      tags: [Pesanan]
+      summary: Ubah data pemesan (hanya saat status menunggu)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                nama_pemesan: { type: string }
+                nim: { type: string }
+                catatan: { type: string }
+            example: { catatan: Tidak pedas, dibungkus }
+      responses:
+        "200": { description: Pesanan diperbarui }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409": { $ref: "#/components/responses/Conflict" }
+    delete:
+      tags: [Pesanan]
+      summary: Hapus pesanan
+      description: |
+        Bila status masih `menunggu` atau `diproses`, stok dikembalikan ke Menu Service
+        (PUT delta positif) sebelum pesanan dihapus. Pesanan berstatus `siap` tidak bisa dihapus.
+      responses:
+        "200":
+          description: Pesanan dihapus
+          content:
+            application/json:
+              example: { success: true, data: { pesan: Pesanan dihapus, id: 3, stok_dikembalikan: true } }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409": { $ref: "#/components/responses/Conflict" }
+        "502": { $ref: "#/components/responses/MenuServiceDown" }
+  /pesanan/{id}/status:
+    parameters:
+      - $ref: "#/components/parameters/IdPesanan"
+    put:
+      tags: [Pesanan]
+      summary: Ubah status pesanan
+      description: |
+        Transisi yang diizinkan: menunggu → diproses/dibatalkan, diproses → siap/dibatalkan,
+        siap → selesai. Saat dibatalkan, stok dikembalikan ke Menu Service.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [status]
+              properties:
+                status: { $ref: "#/components/schemas/Status" }
+            example: { status: diproses }
+      responses:
+        "200": { description: Status diperbarui }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409": { $ref: "#/components/responses/Conflict" }
+components:
+  parameters:
+    IdPesanan:
+      in: path
+      name: id
+      required: true
+      schema: { type: integer, minimum: 1 }
+  schemas:
+    Status:
+      type: string
+      enum: [menunggu, diproses, siap, selesai, dibatalkan]
+    Menu:
+      type: object
+      properties:
+        id: { type: integer }
+        nama: { type: string }
+        kategori: { type: string, enum: [makanan, minuman, camilan] }
+        harga: { type: integer }
+        stok: { type: integer }
+        deskripsi: { type: string, nullable: true }
+        tersedia: { type: boolean }
+        created_at: { type: string, format: date-time }
+        updated_at: { type: string, format: date-time }
+    PesananBaru:
+      type: object
+      required: [nama_pemesan, items]
+      properties:
+        nama_pemesan: { type: string }
+        nim: { type: string }
+        catatan: { type: string }
+        items:
+          type: array
+          minItems: 1
+          items:
+            type: object
+            required: [menu_id, jumlah]
+            properties:
+              menu_id: { type: integer }
+              jumlah: { type: integer, minimum: 1 }
+    ItemPesanan:
+      type: object
+      properties:
+        menu_id: { type: integer }
+        nama_menu: { type: string }
+        harga: { type: integer }
+        jumlah: { type: integer }
+        subtotal: { type: integer }
+    Pesanan:
+      type: object
+      properties:
+        id: { type: integer }
+        nama_pemesan: { type: string }
+        nim: { type: string, nullable: true }
+        catatan: { type: string, nullable: true }
+        status: { $ref: "#/components/schemas/Status" }
+        total: { type: integer }
+        created_at: { type: string }
+        updated_at: { type: string }
+        items: { type: array, items: { $ref: "#/components/schemas/ItemPesanan" } }
+    Error:
+      type: object
+      properties:
+        success: { type: boolean, example: false }
+        message: { type: string }
+  responses:
+    BadRequest:
+      description: Input tidak valid
+      content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } }
+    NotFound:
+      description: Data tidak ditemukan
+      content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } }
+    Conflict:
+      description: Konflik (stok tidak cukup atau transisi status tidak sah)
+      content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } }
+    MenuServiceDown:
+      description: Menu Service tidak dapat dihubungi
+      content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } }

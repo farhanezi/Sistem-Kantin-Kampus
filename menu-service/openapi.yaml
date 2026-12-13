@@ -1,0 +1,178 @@
+openapi: 3.0.3
+info:
+  title: Menu Service - Sistem Pemesanan Kantin Kampus
+  version: 1.0.0
+  description: |
+    Service cloud (Supabase Edge Function + PostgreSQL) untuk mengelola menu dan stok kantin.
+
+    **Autentikasi**
+    - Semua request: header `Authorization: Bearer <anon key Supabase>`.
+    - Operasi tulis (POST, PUT, DELETE): tambah header `x-api-key: <API key antar-service>`.
+      Key dicocokkan lewat hash SHA-256 di tabel `api_client`.
+servers:
+  - url: https://uhjwubdyyhzqjbymnmcx.supabase.co/functions/v1/menu-service
+    description: Supabase (ap-southeast-1, Singapura)
+security:
+  - anonKey: []
+tags:
+  - name: Sistem
+  - name: Menu
+paths:
+  /health:
+    get:
+      tags: [Sistem]
+      summary: Cek status Menu Service
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              example: { success: true, data: { service: menu-service, status: up, waktu: "2026-12-12T07:34:49.383Z" } }
+  /menu:
+    get:
+      tags: [Menu]
+      summary: Daftar menu
+      parameters:
+        - { in: query, name: kategori, schema: { type: string, enum: [makanan, minuman, camilan] } }
+        - { in: query, name: tersedia, schema: { type: boolean } }
+      responses:
+        "200":
+          description: Daftar menu
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success: { type: boolean }
+                  data: { type: array, items: { $ref: "#/components/schemas/Menu" } }
+    post:
+      tags: [Menu]
+      summary: Tambah menu
+      security: [{ anonKey: [], serviceKey: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/MenuInput" }
+            example: { nama: Es Kopi Susu, kategori: minuman, harga: 10000, stok: 40, deskripsi: Kopi susu dingin }
+      responses:
+        "201": { description: Menu dibuat }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+  /menu/{id}:
+    parameters:
+      - { in: path, name: id, required: true, schema: { type: integer, minimum: 1 } }
+    get:
+      tags: [Menu]
+      summary: Detail menu
+      responses:
+        "200":
+          description: Detail menu
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success: { type: boolean }
+                  data: { $ref: "#/components/schemas/Menu" }
+        "404": { $ref: "#/components/responses/NotFound" }
+    put:
+      tags: [Menu]
+      summary: Ubah data menu (sebagian field boleh)
+      security: [{ anonKey: [], serviceKey: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/MenuInput" }
+            example: { harga: 16000, tersedia: true }
+      responses:
+        "200": { description: Menu diperbarui }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "404": { $ref: "#/components/responses/NotFound" }
+    delete:
+      tags: [Menu]
+      summary: Hapus menu
+      security: [{ anonKey: [], serviceKey: [] }]
+      responses:
+        "200": { description: Menu dihapus }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "404": { $ref: "#/components/responses/NotFound" }
+  /menu/{id}/stok:
+    parameters:
+      - { in: path, name: id, required: true, schema: { type: integer, minimum: 1 } }
+    put:
+      tags: [Menu]
+      summary: Tambah atau kurangi stok secara atomik
+      description: Delta negatif mengurangi stok, positif menambah. Ditolak (409) bila stok akan menjadi negatif.
+      security: [{ anonKey: [], serviceKey: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [delta]
+              properties:
+                delta: { type: integer, description: "Bukan 0" }
+            example: { delta: -2 }
+      responses:
+        "200": { description: Stok diperbarui }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409":
+          description: Stok tidak cukup
+          content:
+            application/json:
+              example: { success: false, message: Stok tidak cukup }
+components:
+  securitySchemes:
+    anonKey:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: Anon key Supabase
+    serviceKey:
+      type: apiKey
+      in: header
+      name: x-api-key
+      description: API key antar-service (untuk operasi tulis)
+  schemas:
+    Menu:
+      type: object
+      properties:
+        id: { type: integer }
+        nama: { type: string }
+        kategori: { type: string, enum: [makanan, minuman, camilan] }
+        harga: { type: integer }
+        stok: { type: integer }
+        deskripsi: { type: string, nullable: true }
+        tersedia: { type: boolean }
+        created_at: { type: string, format: date-time }
+        updated_at: { type: string, format: date-time }
+    MenuInput:
+      type: object
+      properties:
+        nama: { type: string }
+        kategori: { type: string, enum: [makanan, minuman, camilan] }
+        harga: { type: integer, minimum: 0 }
+        stok: { type: integer, minimum: 0 }
+        deskripsi: { type: string }
+        tersedia: { type: boolean }
+    Error:
+      type: object
+      properties:
+        success: { type: boolean, example: false }
+        message: { type: string }
+  responses:
+    BadRequest:
+      description: Input tidak valid
+      content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } }
+    Unauthorized:
+      description: x-api-key tidak valid
+      content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } }
+    NotFound:
+      description: Data tidak ditemukan
+      content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } }

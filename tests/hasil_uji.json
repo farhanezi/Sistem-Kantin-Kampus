@@ -1,0 +1,786 @@
+[
+  {
+    "no": 1,
+    "judul": "Cek kesehatan Order Service + koneksi ke Menu Service",
+    "method": "GET",
+    "url": "{{ORDER_URL}}/health",
+    "body": null,
+    "status": 200,
+    "harap": 200,
+    "lulus": true,
+    "respons": {
+      "success": true,
+      "data": {
+        "service": "order-service",
+        "status": "up",
+        "menu_service": "up"
+      }
+    }
+  },
+  {
+    "no": 2,
+    "judul": "Daftar menu minuman (Order Service meneruskan ke cloud)",
+    "method": "GET",
+    "url": "{{ORDER_URL}}/menu?kategori=minuman",
+    "body": null,
+    "status": 200,
+    "harap": 200,
+    "lulus": true,
+    "respons": {
+      "success": true,
+      "data": [
+        {
+          "id": 6,
+          "nama": "Es Teh Manis",
+          "kategori": "minuman",
+          "harga": 4000,
+          "stok": 100,
+          "deskripsi": "Teh manis dingin",
+          "tersedia": true,
+          "created_at": "2026-12-12T07:33:27.57854+00:00",
+          "updated_at": "2026-12-12T07:33:27.57854+00:00"
+        },
+        {
+          "id": 7,
+          "nama": "Es Jeruk",
+          "kategori": "minuman",
+          "harga": 5000,
+          "stok": 80,
+          "deskripsi": "Jeruk peras dingin",
+          "tersedia": true,
+          "created_at": "2026-12-12T07:33:27.57854+00:00",
+          "updated_at": "2026-12-12T07:33:27.57854+00:00"
+        },
+        {
+          "id": 8,
+          "nama": "Kopi Susu",
+          "kategori": "minuman",
+          "harga": 8000,
+          "stok": 50,
+          "deskripsi": "Kopi susu gula aren",
+          "tersedia": true,
+          "created_at": "2026-12-12T07:33:27.57854+00:00",
+          "updated_at": "2026-12-12T07:33:27.57854+00:00"
+        }
+      ]
+    }
+  },
+  {
+    "no": 3,
+    "judul": "Buat pesanan: 2 Nasi Goreng + 2 Es Teh",
+    "method": "POST",
+    "url": "{{ORDER_URL}}/pesanan",
+    "body": {
+      "nama_pemesan": "Farhan Fahrezi",
+      "nim": "21120124130092",
+      "catatan": "Sambal dipisah",
+      "items": [
+        {
+          "menu_id": 1,
+          "jumlah": 2
+        },
+        {
+          "menu_id": 6,
+          "jumlah": 2
+        }
+      ]
+    },
+    "status": 201,
+    "harap": 201,
+    "lulus": true,
+    "respons": {
+      "success": true,
+      "data": {
+        "id": 1,
+        "nama_pemesan": "Farhan Fahrezi",
+        "nim": "21120124130092",
+        "catatan": "Sambal dipisah",
+        "status": "menunggu",
+        "total": 38000,
+        "created_at": "2026-12-12 07:37:23",
+        "updated_at": "2026-12-12 07:37:23",
+        "items": [
+          {
+            "menu_id": 1,
+            "nama_menu": "Nasi Goreng Spesial",
+            "harga": 15000,
+            "jumlah": 2,
+            "subtotal": 30000
+          },
+          {
+            "menu_id": 6,
+            "nama_menu": "Es Teh Manis",
+            "harga": 4000,
+            "jumlah": 2,
+            "subtotal": 8000
+          }
+        ]
+      }
+    }
+  },
+  {
+    "no": 4,
+    "judul": "Cek stok Nasi Goreng di Menu Service setelah dipesan",
+    "method": "GET",
+    "url": "{{MENU_URL}}/menu/1",
+    "body": null,
+    "status": 200,
+    "harap": 200,
+    "lulus": true,
+    "respons": {
+      "success": true,
+      "data": {
+        "id": 1,
+        "nama": "Nasi Goreng Spesial",
+        "kategori": "makanan",
+        "harga": 15000,
+        "stok": 28,
+        "deskripsi": "Nasi goreng dengan telur dan ayam suwir",
+        "tersedia": true,
+        "created_at": "2026-12-12T07:33:27.57854+00:00",
+        "updated_at": "2026-12-12T07:37:22.07672+00:00"
+      }
+    },
+    "catatan": "stok sebelum 30, sesudah 28 (berkurang 2): sesuai"
+  },
+  {
+    "no": 5,
+    "judul": "Detail pesanan",
+    "method": "GET",
+    "url": "{{ORDER_URL}}/pesanan/1",
+    "body": null,
+    "status": 200,
+    "harap": 200,
+    "lulus": true,
+    "respons": {
+      "success": true,
+      "data": {
+        "id": 1,
+        "nama_pemesan": "Farhan Fahrezi",
+        "nim": "21120124130092",
+        "catatan": "Sambal dipisah",
+        "status": "menunggu",
+        "total": 38000,
+        "created_at": "2026-12-12 07:37:23",
+        "updated_at": "2026-12-12 07:37:23",
+        "items": [
+          {
+            "menu_id": 1,
+            "nama_menu": "Nasi Goreng Spesial",
+            "harga": 15000,
+            "jumlah": 2,
+            "subtotal": 30000
+          },
+          {
+            "menu_id": 6,
+            "nama_menu": "Es Teh Manis",
+            "harga": 4000,
+            "jumlah": 2,
+            "subtotal": 8000
+          }
+        ]
+      }
+    }
+  },
+  {
+    "no": 6,
+    "judul": "Ubah catatan pesanan (status masih menunggu)",
+    "method": "PUT",
+    "url": "{{ORDER_URL}}/pesanan/1",
+    "body": {
+      "catatan": "Sambal dipisah, dibungkus"
+    },
+    "status": 200,
+    "harap": 200,
+    "lulus": true,
+    "respons": {
+      "success": true,
+      "data": {
+        "id": 1,
+        "nama_pemesan": "Farhan Fahrezi",
+        "nim": "21120124130092",
+        "catatan": "Sambal dipisah, dibungkus",
+        "status": "menunggu",
+        "total": 38000,
+        "created_at": "2026-12-12 07:37:23",
+        "updated_at": "2026-12-12 07:37:25",
+        "items": [
+          {
+            "menu_id": 1,
+            "nama_menu": "Nasi Goreng Spesial",
+            "harga": 15000,
+            "jumlah": 2,
+            "subtotal": 30000
+          },
+          {
+            "menu_id": 6,
+            "nama_menu": "Es Teh Manis",
+            "harga": 4000,
+            "jumlah": 2,
+            "subtotal": 8000
+          }
+        ]
+      }
+    }
+  },
+  {
+    "no": 7,
+    "judul": "Ubah status: menunggu -> diproses",
+    "method": "PUT",
+    "url": "{{ORDER_URL}}/pesanan/1/status",
+    "body": {
+      "status": "diproses"
+    },
+    "status": 200,
+    "harap": 200,
+    "lulus": true,
+    "respons": {
+      "success": true,
+      "data": {
+        "id": 1,
+        "nama_pemesan": "Farhan Fahrezi",
+        "nim": "21120124130092",
+        "catatan": "Sambal dipisah, dibungkus",
+        "status": "diproses",
+        "total": 38000,
+        "created_at": "2026-12-12 07:37:23",
+        "updated_at": "2026-12-12 07:37:25",
+        "items": [
+          {
+            "menu_id": 1,
+            "nama_menu": "Nasi Goreng Spesial",
+            "harga": 15000,
+            "jumlah": 2,
+            "subtotal": 30000
+          },
+          {
+            "menu_id": 6,
+            "nama_menu": "Es Teh Manis",
+            "harga": 4000,
+            "jumlah": 2,
+            "subtotal": 8000
+          }
+        ]
+      }
+    }
+  },
+  {
+    "no": 8,
+    "judul": "Ubah status: diproses -> siap",
+    "method": "PUT",
+    "url": "{{ORDER_URL}}/pesanan/1/status",
+    "body": {
+      "status": "siap"
+    },
+    "status": 200,
+    "harap": 200,
+    "lulus": true,
+    "respons": {
+      "success": true,
+      "data": {
+        "id": 1,
+        "nama_pemesan": "Farhan Fahrezi",
+        "nim": "21120124130092",
+        "catatan": "Sambal dipisah, dibungkus",
+        "status": "siap",
+        "total": 38000,
+        "created_at": "2026-12-12 07:37:23",
+        "updated_at": "2026-12-12 07:37:25",
+        "items": [
+          {
+            "menu_id": 1,
+            "nama_menu": "Nasi Goreng Spesial",
+            "harga": 15000,
+            "jumlah": 2,
+            "subtotal": 30000
+          },
+          {
+            "menu_id": 6,
+            "nama_menu": "Es Teh Manis",
+            "harga": 4000,
+            "jumlah": 2,
+            "subtotal": 8000
+          }
+        ]
+      }
+    }
+  },
+  {
+    "no": 9,
+    "judul": "Hapus pesanan berstatus siap (harus ditolak)",
+    "method": "DELETE",
+    "url": "{{ORDER_URL}}/pesanan/1",
+    "body": null,
+    "status": 409,
+    "harap": 409,
+    "lulus": true,
+    "respons": {
+      "success": false,
+      "message": "Pesanan sudah siap diambil; selesaikan dulu sebelum dihapus"
+    }
+  },
+  {
+    "no": 10,
+    "judul": "Ubah status: siap -> selesai",
+    "method": "PUT",
+    "url": "{{ORDER_URL}}/pesanan/1/status",
+    "body": {
+      "status": "selesai"
+    },
+    "status": 200,
+    "harap": 200,
+    "lulus": true,
+    "respons": {
+      "success": true,
+      "data": {
+        "id": 1,
+        "nama_pemesan": "Farhan Fahrezi",
+        "nim": "21120124130092",
+        "catatan": "Sambal dipisah, dibungkus",
+        "status": "selesai",
+        "total": 38000,
+        "created_at": "2026-12-12 07:37:23",
+        "updated_at": "2026-12-12 07:37:25",
+        "items": [
+          {
+            "menu_id": 1,
+            "nama_menu": "Nasi Goreng Spesial",
+            "harga": 15000,
+            "jumlah": 2,
+            "subtotal": 30000
+          },
+          {
+            "menu_id": 6,
+            "nama_menu": "Es Teh Manis",
+            "harga": 4000,
+            "jumlah": 2,
+            "subtotal": 8000
+          }
+        ]
+      }
+    }
+  },
+  {
+    "no": 11,
+    "judul": "Transisi tidak sah: selesai -> menunggu",
+    "method": "PUT",
+    "url": "{{ORDER_URL}}/pesanan/1/status",
+    "body": {
+      "status": "menunggu"
+    },
+    "status": 409,
+    "harap": 409,
+    "lulus": true,
+    "respons": {
+      "success": false,
+      "message": "Status tidak bisa diubah dari 'selesai' ke 'menunggu'"
+    }
+  },
+  {
+    "no": 12,
+    "judul": "Pesan melebihi stok (999 Soto Ayam)",
+    "method": "POST",
+    "url": "{{ORDER_URL}}/pesanan",
+    "body": {
+      "nama_pemesan": "Budi",
+      "items": [
+        {
+          "menu_id": 4,
+          "jumlah": 999
+        }
+      ]
+    },
+    "status": 409,
+    "harap": 409,
+    "lulus": true,
+    "respons": {
+      "success": false,
+      "message": "Stok 'Soto Ayam' tidak cukup (sisa 20)"
+    }
+  },
+  {
+    "no": 13,
+    "judul": "Pesan menu yang tidak ada (id 9999)",
+    "method": "POST",
+    "url": "{{ORDER_URL}}/pesanan",
+    "body": {
+      "nama_pemesan": "Budi",
+      "items": [
+        {
+          "menu_id": 9999,
+          "jumlah": 1
+        }
+      ]
+    },
+    "status": 404,
+    "harap": 404,
+    "lulus": true,
+    "respons": {
+      "success": false,
+      "message": "Menu dengan id 9999 tidak ditemukan"
+    }
+  },
+  {
+    "no": 14,
+    "judul": "Body tidak lengkap (tanpa items)",
+    "method": "POST",
+    "url": "{{ORDER_URL}}/pesanan",
+    "body": {
+      "nama_pemesan": "Budi"
+    },
+    "status": 400,
+    "harap": 400,
+    "lulus": true,
+    "respons": {
+      "success": false,
+      "message": "Field 'items' wajib berisi minimal 1 item"
+    }
+  },
+  {
+    "no": 15,
+    "judul": "Buat pesanan: 3 Ayam Geprek",
+    "method": "POST",
+    "url": "{{ORDER_URL}}/pesanan",
+    "body": {
+      "nama_pemesan": "Siti",
+      "items": [
+        {
+          "menu_id": 3,
+          "jumlah": 3
+        }
+      ]
+    },
+    "status": 201,
+    "harap": 201,
+    "lulus": true,
+    "respons": {
+      "success": true,
+      "data": {
+        "id": 2,
+        "nama_pemesan": "Siti",
+        "nim": null,
+        "catatan": null,
+        "status": "menunggu",
+        "total": 42000,
+        "created_at": "2026-12-12 07:37:29",
+        "updated_at": "2026-12-12 07:37:29",
+        "items": [
+          {
+            "menu_id": 3,
+            "nama_menu": "Ayam Geprek",
+            "harga": 14000,
+            "jumlah": 3,
+            "subtotal": 42000
+          }
+        ]
+      }
+    }
+  },
+  {
+    "no": 16,
+    "judul": "Batalkan pesanan (stok dikembalikan ke cloud)",
+    "method": "PUT",
+    "url": "{{ORDER_URL}}/pesanan/2/status",
+    "body": {
+      "status": "dibatalkan"
+    },
+    "status": 200,
+    "harap": 200,
+    "lulus": true,
+    "respons": {
+      "success": true,
+      "data": {
+        "id": 2,
+        "nama_pemesan": "Siti",
+        "nim": null,
+        "catatan": null,
+        "status": "dibatalkan",
+        "total": 42000,
+        "created_at": "2026-12-12 07:37:29",
+        "updated_at": "2026-12-12 07:37:30",
+        "items": [
+          {
+            "menu_id": 3,
+            "nama_menu": "Ayam Geprek",
+            "harga": 14000,
+            "jumlah": 3,
+            "subtotal": 42000
+          }
+        ]
+      }
+    },
+    "catatan": "stok Ayam Geprek kembali ke 40: sesuai"
+  },
+  {
+    "no": 17,
+    "judul": "Buat pesanan: 4 Es Jeruk",
+    "method": "POST",
+    "url": "{{ORDER_URL}}/pesanan",
+    "body": {
+      "nama_pemesan": "Andi",
+      "items": [
+        {
+          "menu_id": 7,
+          "jumlah": 4
+        }
+      ]
+    },
+    "status": 201,
+    "harap": 201,
+    "lulus": true,
+    "respons": {
+      "success": true,
+      "data": {
+        "id": 3,
+        "nama_pemesan": "Andi",
+        "nim": null,
+        "catatan": null,
+        "status": "menunggu",
+        "total": 20000,
+        "created_at": "2026-12-12 07:37:34",
+        "updated_at": "2026-12-12 07:37:34",
+        "items": [
+          {
+            "menu_id": 7,
+            "nama_menu": "Es Jeruk",
+            "harga": 5000,
+            "jumlah": 4,
+            "subtotal": 20000
+          }
+        ]
+      }
+    }
+  },
+  {
+    "no": 18,
+    "judul": "Hapus pesanan berstatus menunggu (stok dikembalikan)",
+    "method": "DELETE",
+    "url": "{{ORDER_URL}}/pesanan/3",
+    "body": null,
+    "status": 200,
+    "harap": 200,
+    "lulus": true,
+    "respons": {
+      "success": true,
+      "data": {
+        "pesan": "Pesanan dihapus",
+        "id": 3,
+        "stok_dikembalikan": true
+      }
+    },
+    "catatan": "stok Es Jeruk kembali ke 80: sesuai"
+  },
+  {
+    "no": 19,
+    "judul": "Daftar semua pesanan",
+    "method": "GET",
+    "url": "{{ORDER_URL}}/pesanan",
+    "body": null,
+    "status": 200,
+    "harap": 200,
+    "lulus": true,
+    "respons": {
+      "success": true,
+      "data": [
+        {
+          "id": 2,
+          "nama_pemesan": "Siti",
+          "nim": null,
+          "catatan": null,
+          "status": "dibatalkan",
+          "total": 42000,
+          "created_at": "2026-12-12 07:37:29",
+          "updated_at": "2026-12-12 07:37:30",
+          "items": [
+            {
+              "menu_id": 3,
+              "nama_menu": "Ayam Geprek",
+              "harga": 14000,
+              "jumlah": 3,
+              "subtotal": 42000
+            }
+          ]
+        },
+        {
+          "id": 1,
+          "nama_pemesan": "Farhan Fahrezi",
+          "nim": "21120124130092",
+          "catatan": "Sambal dipisah, dibungkus",
+          "status": "selesai",
+          "total": 38000,
+          "created_at": "2026-12-12 07:37:23",
+          "updated_at": "2026-12-12 07:37:25",
+          "items": [
+            {
+              "menu_id": 1,
+              "nama_menu": "Nasi Goreng Spesial",
+              "harga": 15000,
+              "jumlah": 2,
+              "subtotal": 30000
+            },
+            {
+              "menu_id": 6,
+              "nama_menu": "Es Teh Manis",
+              "harga": 4000,
+              "jumlah": 2,
+              "subtotal": 8000
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "no": 20,
+    "judul": "Tambah menu tanpa x-api-key (harus ditolak)",
+    "method": "POST",
+    "url": "{{MENU_URL}}/menu",
+    "body": {
+      "nama": "Es Kopi Susu",
+      "kategori": "minuman",
+      "harga": 10000
+    },
+    "status": 401,
+    "harap": 401,
+    "lulus": true,
+    "respons": {
+      "success": false,
+      "message": "x-api-key tidak valid"
+    }
+  },
+  {
+    "no": 21,
+    "judul": "Tambah menu baru",
+    "method": "POST",
+    "url": "{{MENU_URL}}/menu",
+    "body": {
+      "nama": "Es Kopi Susu",
+      "kategori": "minuman",
+      "harga": 10000,
+      "stok": 40,
+      "deskripsi": "Kopi susu dingin"
+    },
+    "status": 201,
+    "harap": 201,
+    "lulus": true,
+    "respons": {
+      "success": true,
+      "data": {
+        "id": 11,
+        "nama": "Es Kopi Susu",
+        "kategori": "minuman",
+        "harga": 10000,
+        "stok": 40,
+        "deskripsi": "Kopi susu dingin",
+        "tersedia": true,
+        "created_at": "2026-12-12T07:37:37.147898+00:00",
+        "updated_at": "2026-12-12T07:37:37.147898+00:00"
+      }
+    }
+  },
+  {
+    "no": 22,
+    "judul": "Ubah menu: set tidak tersedia",
+    "method": "PUT",
+    "url": "{{MENU_URL}}/menu/11",
+    "body": {
+      "tersedia": false
+    },
+    "status": 200,
+    "harap": 200,
+    "lulus": true,
+    "respons": {
+      "success": true,
+      "data": {
+        "id": 11,
+        "nama": "Es Kopi Susu",
+        "kategori": "minuman",
+        "harga": 10000,
+        "stok": 40,
+        "deskripsi": "Kopi susu dingin",
+        "tersedia": false,
+        "created_at": "2026-12-12T07:37:37.147898+00:00",
+        "updated_at": "2026-12-12T07:37:38.934223+00:00"
+      }
+    }
+  },
+  {
+    "no": 23,
+    "judul": "Pesan menu yang tidak tersedia (harus ditolak)",
+    "method": "POST",
+    "url": "{{ORDER_URL}}/pesanan",
+    "body": {
+      "nama_pemesan": "Budi",
+      "items": [
+        {
+          "menu_id": 11,
+          "jumlah": 1
+        }
+      ]
+    },
+    "status": 409,
+    "harap": 409,
+    "lulus": true,
+    "respons": {
+      "success": false,
+      "message": "Menu 'Es Kopi Susu' sedang tidak tersedia"
+    }
+  },
+  {
+    "no": 24,
+    "judul": "Validasi kategori salah",
+    "method": "PUT",
+    "url": "{{MENU_URL}}/menu/11",
+    "body": {
+      "kategori": "dessert"
+    },
+    "status": 400,
+    "harap": 400,
+    "lulus": true,
+    "respons": {
+      "success": false,
+      "message": "Field 'kategori' harus salah satu dari: makanan, minuman, camilan"
+    }
+  },
+  {
+    "no": 25,
+    "judul": "Hapus menu",
+    "method": "DELETE",
+    "url": "{{MENU_URL}}/menu/11",
+    "body": null,
+    "status": 200,
+    "harap": 200,
+    "lulus": true,
+    "respons": {
+      "success": true,
+      "data": {
+        "pesan": "Menu dihapus",
+        "menu": {
+          "id": 11,
+          "nama": "Es Kopi Susu",
+          "kategori": "minuman",
+          "harga": 10000,
+          "stok": 40,
+          "deskripsi": "Kopi susu dingin",
+          "tersedia": false,
+          "created_at": "2026-12-12T07:37:37.147898+00:00",
+          "updated_at": "2026-12-12T07:37:38.934223+00:00"
+        }
+      }
+    }
+  },
+  {
+    "no": 26,
+    "judul": "Ambil menu yang sudah dihapus",
+    "method": "GET",
+    "url": "{{MENU_URL}}/menu/11",
+    "body": null,
+    "status": 404,
+    "harap": 404,
+    "lulus": true,
+    "respons": {
+      "success": false,
+      "message": "Menu dengan id 11 tidak ditemukan"
+    }
+  }
+]
